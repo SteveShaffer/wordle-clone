@@ -1,4 +1,4 @@
-import { TARGET_WORDS, VALID_GUESSES } from './words.js?v=1.0.11';
+import { TARGET_WORDS, VALID_GUESSES } from './words.js?v=1.0.12';
 
 // Deterministic PRNG and Fisher-Yates shuffle to ensure words are pseudo-randomly
 // distributed across the alphabet rather than strictly alphabetical,
