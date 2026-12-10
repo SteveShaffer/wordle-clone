@@ -90,7 +90,8 @@ html, body {
 #game-container {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: 100%;
+  max-height: 100dvh;
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
@@ -100,6 +101,7 @@ html, body {
 /* Header */
 .game-header {
   height: var(--header-height);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -161,7 +163,10 @@ html, body {
 
 /* Board Layout */
 #board-container {
-  flex: 1;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -169,18 +174,45 @@ html, body {
 }
 
 #board {
+  --tile-gap: 5px;
   display: grid;
   grid-template-rows: repeat(6, 1fr);
-  gap: 5px;
-  width: 100%;
-  max-width: 350px;
+  gap: var(--tile-gap);
+  width: min(100%, 350px, calc((100vh - var(--header-height) - 240px) * 5 / 6));
   aspect-ratio: 5 / 6;
+}
+
+@supports (container-type: size) {
+  #board-container {
+    container-type: size;
+  }
+
+  #board {
+    --tile-size: max(
+      0px,
+      min(
+        66px,
+        calc((100cqw - 4 * var(--tile-gap)) / 5),
+        calc((100cqh - 5 * var(--tile-gap)) / 6)
+      )
+    );
+    width: calc(5 * var(--tile-size) + 4 * var(--tile-gap));
+    height: calc(6 * var(--tile-size) + 5 * var(--tile-gap));
+    aspect-ratio: auto;
+  }
+
+  #board .tile {
+    aspect-ratio: auto;
+    height: 100%;
+    font-size: min(2rem, calc(var(--tile-size) * 0.52));
+  }
 }
 
 .board-row {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
+  gap: var(--tile-gap, 5px);
+  min-height: 0;
 }
 
 /* Tiles styling */
@@ -237,6 +269,7 @@ html, body {
 
 /* Keyboard Layout */
 #keyboard-container {
+  flex-shrink: 0;
   padding: 8px;
   width: 100%;
   display: flex;
@@ -255,18 +288,22 @@ html, body {
 
 .keyboard-key {
   flex: 1;
+  min-width: 0;
   height: 58px;
+  padding: 0 2px;
   background-color: var(--key-bg);
   color: var(--key-text);
   border: none;
   border-radius: 4px;
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: clamp(13px, 4.8vw, min(1.15rem, 24px));
   cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
   user-select: none;
   transition: background-color 0.15s, transform 0.05s, color 0.15s;
 }
@@ -282,7 +319,11 @@ html, body {
 /* Wide keys: Enter and Backspace */
 .keyboard-key.wide-key {
   flex: 1.5;
-  font-size: 0.85rem;
+  font-size: clamp(10px, 3.3vw, min(0.85rem, 18px));
+}
+
+.keyboard-key[data-key="backspace"] {
+  font-size: clamp(13px, 4.4vw, min(1.1rem, 22px));
 }
 
 /* Colors for keys based on letters checked */
@@ -915,16 +956,97 @@ input:checked + .switch-slider:before {
 
 
 
-/* Keyboard styling fixes for narrow screens */
-@media (max-width: 360px) {
-  .tile {
-    font-size: 1.3rem;
+/* Responsive horizontal spacing for narrow mobile screens */
+@media (max-width: 420px) {
+  #keyboard-container {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .keyboard-row {
+    gap: 4px;
+  }
+}
+
+/* Compact vertical spacing for mobile browser viewports (address + nav bars visible) */
+@media (max-height: 700px) {
+  :root {
+    --header-height: 52px;
+  }
+  .game-header h1 {
+    font-size: 1.5rem;
+  }
+  .icon-button {
+    font-size: 1.25rem;
+    padding: 6px;
+  }
+  #board-container {
+    padding: 8px;
+  }
+  #keyboard-container {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    gap: 6px;
+    margin-bottom: max(6px, env(safe-area-inset-bottom));
   }
   .keyboard-key {
-    height: 48px;
-    font-size: 1rem;
+    height: 50px;
+  }
+}
+
+/* Tighter vertical layout for shorter viewports (Samsung Internet bottom bar, iPhone SE, zoomed display) */
+@media (max-height: 580px) {
+  :root {
+    --header-height: 46px;
+  }
+  .game-header h1 {
+    font-size: 1.35rem;
+  }
+  #board-container {
+    padding: 6px;
+  }
+  #keyboard-container {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    gap: 5px;
+    margin-bottom: max(4px, env(safe-area-inset-bottom));
+  }
+  .keyboard-key {
+    height: 44px;
+  }
+}
+
+/* Ultra-compact layout for landscape phones and split-screen */
+@media (max-height: 460px) {
+  :root {
+    --header-height: 38px;
+  }
+  .game-header h1 {
+    font-size: 1.15rem;
+  }
+  .icon-button {
+    font-size: 1.1rem;
+    padding: 4px;
+  }
+  #board-container {
+    padding: 4px;
+  }
+  #board {
+    --tile-gap: 3px;
+  }
+  #keyboard-container {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    gap: 4px;
+    margin-bottom: max(2px, env(safe-area-inset-bottom));
+  }
+  .keyboard-key {
+    height: 34px;
+    font-size: clamp(11px, 3.8vw, min(0.95rem, 18px));
   }
   .keyboard-key.wide-key {
-    font-size: 0.75rem;
+    font-size: clamp(9px, 3vw, min(0.75rem, 15px));
+  }
+  .keyboard-key[data-key="backspace"] {
+    font-size: clamp(11px, 3.8vw, min(0.95rem, 18px));
   }
 }
