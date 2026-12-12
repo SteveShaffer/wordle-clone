@@ -1,5 +1,5 @@
 // Self-cleaning Service Worker for wordle.shaffer.tech -> games.shaffer.tech/wordler/ redirect
-const CACHE_NAME = 'wordle-redirect-v12';
+const CACHE_NAME = 'wordle-redirect-v13';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
