@@ -352,6 +352,8 @@ dialog {
   padding: 0;
   max-width: 480px;
   width: 90%;
+  max-height: min(90dvh, 720px);
+  overflow: visible;
   box-shadow: 0 10px 30px var(--dialog-shadow);
   position: fixed;
   top: 50%;
@@ -373,15 +375,16 @@ dialog::backdrop {
 .dialog-content {
   display: flex;
   flex-direction: column;
-  max-height: 80dvh;
-  overflow: hidden;
+  max-height: min(90dvh, 720px);
+  overflow: visible;
 }
 
 .dialog-header {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px;
+  padding: clamp(14px, 2.5dvh, 20px) 24px;
   border-bottom: 1px solid var(--border-default);
 }
 
@@ -400,6 +403,7 @@ dialog::backdrop {
   padding: 0;
   line-height: 1;
   transition: color 0.2s;
+  flex-shrink: 0;
 }
 
 .close-button:hover {
@@ -407,9 +411,25 @@ dialog::backdrop {
 }
 
 .dialog-body {
-  padding: 24px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  padding: clamp(16px, 3dvh, 24px) 24px;
   overflow-y: auto;
-  max-height: 60dvh;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.dialog-footer {
+  flex-shrink: 0;
+  padding: 14px 24px 18px;
+  border-top: 1px solid var(--border-default);
+  display: flex;
+  justify-content: center;
+}
+
+.dialog-footer .primary-button {
+  margin: 0;
 }
 
 /* Scrollbar styles inside modal dialogs */
@@ -572,7 +592,7 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-bottom: 24px;
+  margin-bottom: 4px;
 }
 
 .dist-row {
@@ -612,10 +632,13 @@ dialog::backdrop {
 
 /* Stats Footer */
 .stats-footer {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 24px 18px;
   border-top: 1px solid var(--border-default);
 }
 
